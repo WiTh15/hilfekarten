@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hilfekarten | Schwierige Gesprächspartner | LF 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface-alt: #f8f8f6;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-sec: #5a5a55;
+    --text-muted: #9a9a92;
+    --radius: 10px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: #1F4E79;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title { color: #fff; font-size: 15px; font-weight: 500; }
+  .topbar-sub { color: #BDD7EE; font-size: 12px; margin-top: 2px; }
+
+  /* GROUP TABS */
+  .tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 65px;
+    z-index: 99;
+  }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-sec);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .tab:hover { background: var(--surface-alt); }
+  .tab.active { color: #fff; border-color: transparent; }
+
+  /* MAIN */
+  .main { max-width: 700px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* TYP HEADER */
+  .typ-header {
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .typ-nr { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .75; margin-bottom: 4px; }
+  .typ-name { font-size: 22px; font-weight: 600; }
+  .typ-desc { font-size: 14px; margin-top: 8px; opacity: .8; line-height: 1.55; }
+
+  /* STUFEN */
+  .stufe-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .stufe-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: background .1s;
+  }
+  .stufe-btn:hover:not(:disabled) { background: var(--surface-alt); }
+  .stufe-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .stufe-icon-wrap {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    border: 2px solid;
+    transition: all .2s;
+  }
+  .stufe-text { flex: 1; }
+  .stufe-label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .stufe-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .chevron { font-size: 18px; color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .stufe-body {
+    display: none;
+    padding: 16px 20px 18px 62px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .stufe-body.open { display: block; }
+
+  /* CONTENT STYLES */
+  .frage-block { margin-bottom: 8px; }
+  .frage {
+    font-style: italic;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+    padding: 10px 14px;
+    border-left: 3px solid;
+    border-radius: 0 6px 6px 0;
+    background: var(--surface);
+    margin-bottom: 8px;
+  }
+  .prinzip {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .prinzip-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .prinzip-text { font-size: 14px; line-height: 1.6; }
+  .prinzip-text strong { font-weight: 600; }
+  .satz {
+    font-size: 14px;
+    font-style: italic;
+    padding: 10px 14px;
+    border-left: 3px solid;
+    border-radius: 0 6px 6px 0;
+    background: var(--surface);
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+  .notiz {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .notiz.warn { font-weight: 600; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .3s;
+  }
+
+  /* FOOTER */
+  .hint-footer {
+    padding: 12px 18px;
+    background: var(--surface-alt);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Hilfekarten – Schwierige Gesprächspartner</div>
+    <div class="topbar-sub">Deutsch / Kommunikation | LF 3 | Fachschule für Technik</div>
+  </div>
+</div>
+
+<div class="tabs-wrap" id="tabs"></div>
+<div class="main" id="main"></div>
+
+<script>
+const TYPEN = [
+  {
+    nr: 1,
+    name: 'Der Aggressive',
+    desc: 'Unterbricht, wird laut, greift persönlich an – macht sachliche Diskussion schwer.',
+    hue: '#9B0000',
+    hueL: '#FFF0F0',
+    hueM: '#E24B4A',
+    stufen: [
+      {
+        label: 'Stufe 1 – Denkimpuls',
+        hint: 'Erst selbst nachdenken – dann aufklappen',
+        icon: '💡',
+        notiz: 'Tauschen Sie sich in der Gruppe aus – erst dann zur nächsten Stufe.',
+        type: 'fragen',
+        items: [
+          'Was steckt hinter dem aggressiven Verhalten? Was könnte die Person eigentlich wollen?',
+          'Wie reagiert man professionell, wenn jemand die Sachebene verlässt?',
+        ]
+      },
+      {
+        label: 'Stufe 2 – Orientierungshilfe',
+        hint: 'Nur wenn Stufe 1 nicht gereicht hat',
+        icon: '🧭',
+        notiz: 'Können Sie jetzt einen Reaktionssatz formulieren? Falls ja – super! Falls nicht, dann Stufe 3.',
+        type: 'prinzipien',
+        items: [
+          ['Ruhe = Kontrolle', 'Wer ruhig bleibt, behält die Deutungshoheit.'],
+          ['Sachanteil suchen', 'Was steckt inhaltlich hinter der aggressiven Aussage?'],
+          ['Nur Sachebene', 'Keine emotionale Gegenwehr – das würde eskalieren.'],
+          ['Atmosphäre unterbrechen', 'Eine kurze, bewusste Pause kann die Dynamik brechen.'],
+        ]
+      },
+      {
+        label: 'Stufe 3 – Formulierungshilfe',
+        hint: 'Nur als letzter Ausweg – dann selbst weiterentwickeln!',
+        icon: '✍️',
+        notiz: 'Entwickeln Sie den Satz weiter – was passt zu Ihrem Szenario?',
+        type: 'saetze',
+        items: [
+          '"Ich möchte kurz innehalten …"',
+          '"Ich nehme wahr, dass Sie aufgewühlt sind. Was ist Ihr konkretes Anliegen?"',
+          '"Lassen Sie uns bei der Sache bleiben: Sie sagen, dass … Sehe ich das richtig?"',
+        ]
+      }
+    ]
+  },
+  {
+    nr: 2,
+    name: 'Der Vielredner',
+    desc: 'Redet endlos, wiederholt sich, lässt andere nicht zu Wort kommen.',
+    hue: '#5B2C6F',
+    hueL: '#F5EEFF',
+    hueM: '#7030A0',
+    stufen: [
+      {
+        label: 'Stufe 1 – Denkimpuls',
+        hint: 'Erst selbst nachdenken – dann aufklappen',
+        icon: '💡',
+        notiz: 'Diskutieren Sie in der Gruppe – erst dann weiter.',
+        type: 'fragen',
+        items: [
+          'Warum redet jemand endlos? Was ist das eigentliche Bedürfnis dahinter?',
+          'Wie kann man jemanden unterbrechen, ohne unhöflich zu sein?',
+        ]
+      },
+      {
+        label: 'Stufe 2 – Orientierungshilfe',
+        hint: 'Nur wenn Stufe 1 nicht gereicht hat',
+        icon: '🧭',
+        notiz: 'Versuchen Sie jetzt einen Satz zu formulieren. Stufe 3 nur wenn nötig.',
+        type: 'prinzipien',
+        items: [
+          ['Würdigen, nicht ignorieren', 'Der Vielredner hat oft etwas Wichtiges zu sagen – nur zu viel auf einmal.'],
+          ['Paraphrase als Werkzeug', 'Den Kern spiegeln und das Wort zurückgeben.'],
+          ['Zeitrahmen sichtbar machen', '"Wir haben noch 10 Minuten für alle."'],
+          ['Ideen notieren lassen', 'Statt abwürgen – Punkte aufschreiben und versprechen zurückzukommen.'],
+        ]
+      },
+      {
+        label: 'Stufe 3 – Formulierungshilfe',
+        hint: 'Nur als letzter Ausweg – dann selbst weiterentwickeln!',
+        icon: '✍️',
+        notiz: 'Welcher Ansatz passt am besten zu Ihrem Rollenspiel?',
+        type: 'saetze',
+        items: [
+          '"Darf ich kurz zusammenfassen, was ich gehört habe: [Kern in 1 Satz]. Ist das der Kernpunkt?"',
+          '"Ich möchte sicherstellen, dass alle zu Wort kommen – können wir Ihre weiteren Punkte notieren?"',
+          '"Ich verstehe Ihr Anliegen. Für die nächsten 2 Minuten möchte ich auch … hören."',
+        ]
+      }
+    ]
+  },
+  {
+    nr: 3,
+    name: 'Der Schweigsame',
+    desc: 'Antwortet nicht, schweigt demonstrativ – man weiß nicht, ob er zustimmt oder ablehnt.',
+    hue: '#444441',
+    hueL: '#F4F4F0',
+    hueM: '#888780',
+    stufen: [
+      {
+        label: 'Stufe 1 – Denkimpuls',
+        hint: 'Erst selbst nachdenken – dann aufklappen',
+        icon: '💡',
+        notiz: 'Probieren Sie in der Gruppe: Stellen Sie sich gegenseitig offene und geschlossene Fragen.',
+        type: 'fragen',
+        items: [
+          'Schweigen ist mehrdeutig: Zustimmung, Ablehnung oder Überforderung? Wie finden Sie es heraus?',
+          'Was ist der Unterschied zwischen einer geschlossenen Frage (Ja/Nein) und einer offenen Frage?',
+        ]
+      },
+      {
+        label: 'Stufe 2 – Orientierungshilfe',
+        hint: 'Nur wenn Stufe 1 nicht gereicht hat',
+        icon: '🧭',
+        notiz: 'Können Sie jetzt einen Satz formulieren? Denken Sie: Die Pause danach ist auch eine Technik!',
+        type: 'prinzipien',
+        items: [
+          ['Einladen, nicht drängen', 'Kein Druck – das macht Schweigsame noch stiller.'],
+          ['Offene Fragen stellen', 'Fragen, die nicht mit Ja/Nein beantwortet werden können.'],
+          ['Pause aushalten', 'Stille bewusst stehen lassen – das ist schwerer als es klingt!'],
+          ['Konkrete kleine Aufgabe', '"Was ist Ihr größtes Bedenken?" ist leichter als "Was denken Sie?"'],
+        ]
+      },
+      {
+        label: 'Stufe 3 – Formulierungshilfe',
+        hint: 'Nur als letzter Ausweg – dann selbst weiterentwickeln!',
+        icon: '✍️',
+        notiz: 'Die Pause NACH dem Satz ist genauso wichtig wie der Satz selbst.',
+        type: 'saetze',
+        items: [
+          '"Herr Baum, was ist Ihr größtes Bedenken?" [Pause halten – nicht sofort weitersprechen!]',
+          '"Ich gebe Ihnen eine konkrete Frage: Was müsste sich ändern, damit Sie zustimmen könnten?"',
+          '"Ich möchte sicherstellen, dass Sie gehört werden. Bitte nehmen Sie sich Zeit."',
+        ]
+      }
+    ]
+  },
+  {
+    nr: 4,
+    name: 'Der Kleinkarierer',
+    desc: 'Hängt sich an Nebenpunkten auf, stellt formale Fragen – blockiert den Fortschritt.',
+    hue: '#1F4E79',
+    hueL: '#EBF3FA',
+    hueM: '#2E75B6',
+    stufen: [
+      {
+        label: 'Stufe 1 – Denkimpuls',
+        hint: 'Erst selbst nachdenken – dann aufklappen',
+        icon: '💡',
+        notiz: 'Überlegen Sie: Wann ist ein Nebenpunkt "berechtigt" und wann "blockierend"?',
+        type: 'fragen',
+        items: [
+          'Warum hängt sich jemand an Nebenpunkten auf? Ist das Absicht oder Persönlichkeit?',
+          'Wie kann man einen Punkt anerkennen, ohne sich davon aufhalten zu lassen?',
+        ]
+      },
+      {
+        label: 'Stufe 2 – Orientierungshilfe',
+        hint: 'Nur wenn Stufe 1 nicht gereicht hat',
+        icon: '🧭',
+        notiz: 'Versuchen Sie einen Satz – Stufe 3 nur wenn wirklich nötig.',
+        type: 'prinzipien',
+        items: [
+          ['Anerkennen ohne zu vertiefen', 'Kurz bestätigen, dann sofort weiter.'],
+          ['Notieren und vertagen', 'Punkt nicht ignorieren, aber auf später verschieben.'],
+          ['Aufgabe geben', 'Kleinkarierer bekommt eine konkrete Verantwortung für den Nebenpunkt.'],
+          ['Zeitrahmen setzen', '"Wir haben noch 10 Minuten für die Hauptpunkte."'],
+        ]
+      },
+      {
+        label: 'Stufe 3 – Formulierungshilfe',
+        hint: 'Nur als letzter Ausweg – dann selbst weiterentwickeln!',
+        icon: '✍️',
+        notiz: 'Schlüssel: kurze Anerkennung + sofort zum Hauptthema.',
+        type: 'saetze',
+        items: [
+          '"Guter Hinweis – ich notiere das. Können wir diesen Punkt nach der Sitzung klären?"',
+          '"Das klären wir im Anschluss. Darf ich jetzt zum Kernthema zurücklenken?"',
+          '"Darf ich Sie bitten, das zu übernehmen und danach kurz zu berichten?"',
+        ]
+      }
+    ]
+  }
+];
+
+let activeGroup = 1;
+const openState = {};
+TYPEN.forEach(t => { openState[t.nr] = [false, false, false]; });
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = TYPEN.map(t => {
+    const active = activeGroup === t.nr;
+    return `<button class="tab${active ? ' active' : ''}"
+      style="${active ? `background:${t.hue};color:#fff;border-color:${t.hue}` : ''}"
+      onclick="setGroup(${t.nr})">Gruppe ${t.nr}</button>`;
+  }).join('');
+}
+
+function setGroup(nr) {
+  activeGroup = nr;
+  renderTabs();
+  renderMain();
+}
+
+function toggleStufe(gruppeNr, idx) {
+  openState[gruppeNr][idx] = !openState[gruppeNr][idx];
+  renderMain();
+}
+
+function renderMain() {
+  const typ = TYPEN[activeGroup - 1];
+  const opened = openState[activeGroup].filter(Boolean).length;
+  const progressPct = Math.round((opened / 3) * 100);
+
+  let html = '';
+
+  // Header
+  html += `<div class="typ-header" style="background:${typ.hueL}">
+    <div class="typ-nr" style="color:${typ.hue}">Gruppe ${typ.nr}</div>
+    <div class="typ-name" style="color:${typ.hue}">${typ.name}</div>
+    <div class="typ-desc" style="color:${typ.hue}">${typ.desc}</div>
+  </div>`;
+
+  // Progress
+  html += `<div class="progress-bar">
+    <div class="progress-fill" style="width:${progressPct}%;background:${typ.hue}"></div>
+  </div>`;
+
+  // Stufen
+  typ.stufen.forEach((stufe, idx) => {
+    const isOpen = openState[activeGroup][idx];
+    const locked = idx > 0 && !openState[activeGroup][idx - 1];
+
+    const iconBg = isOpen ? typ.hue : 'transparent';
+    const iconColor = isOpen ? '#fff' : typ.hue;
+    const iconBorder = typ.hue;
+
+    html += `<div class="stufe-card">
+      <button class="stufe-btn" onclick="toggleStufe(${activeGroup}, ${idx})"
+        ${locked ? 'disabled' : ''}>
+        <div class="stufe-icon-wrap" style="background:${iconBg};border-color:${iconBorder};color:${iconColor}">
+          ${locked ? '🔒' : stufe.icon}
+        </div>
+        <div class="stufe-text">
+          <div class="stufe-label">${stufe.label}</div>
+          <div class="stufe-hint">${locked ? 'Erst Stufe ' + idx + ' aufdecken' : stufe.hint}</div>
+        </div>
+        <span class="chevron${isOpen ? ' open' : ''}">▾</span>
+      </button>
+      <div class="stufe-body${isOpen ? ' open' : ''}">`;
+
+    if (stufe.type === 'fragen') {
+      stufe.items.forEach(f => {
+        html += `<div class="frage" style="border-color:${typ.hue}">${f}</div>`;
+      });
+    } else if (stufe.type === 'prinzipien') {
+      stufe.items.forEach(([titel, text]) => {
+        html += `<div class="prinzip">
+          <div class="prinzip-dot" style="background:${typ.hue}"></div>
+          <div class="prinzip-text"><strong style="color:${typ.hue}">${titel}:</strong> ${text}</div>
+        </div>`;
+      });
+    } else if (stufe.type === 'saetze') {
+      stufe.items.forEach(s => {
+        html += `<div class="satz" style="border-color:${typ.hue}">${s}</div>`;
+      });
+    }
+
+    html += `<div class="notiz${idx === 2 ? ' warn' : ''}" style="${idx===2?'color:'+typ.hue:''}">${stufe.notiz}</div>`;
+    html += `</div></div>`;
+  });
+
+  // Footer
+  html += `<div class="hint-footer">
+    ℹ️ &nbsp;Stufen nacheinander aufdecken – Stufe 2 und 3 nur wenn wirklich nötig.
+  </div>`;
+
+  document.getElementById('main').innerHTML = html;
+}
+
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
